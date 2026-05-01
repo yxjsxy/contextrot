@@ -1,0 +1,9 @@
+{
+  "name": "contextrot",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Detect contradictory and stale startup docs across agent repos before they mislead humans or agents.",
+  "bin": {
+    "contextrot": "cli.js"
+  }
+}
