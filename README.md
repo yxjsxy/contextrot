@@ -1,14 +1,6 @@
 # ContextRot
 
-ContextRot catches contradictory startup docs before they derail an agent repo.
-
-Agent projects rarely fail because one file is missing. They fail because `AGENTS.md`, `README.md`, `roadmap.md`, deployment notes, and handoff docs quietly drift apart. One file says the default model is GPT-5.4, another says Claude. One says run `npm run dev`, another says `npm run start`. Humans slow down. Agents make the wrong first move.
-
-ContextRot is a zero-dependency CLI that scans repo docs, groups synonymous startup claims, and flags where the repo is telling conflicting stories.
-
-## Why now
-
-Agent repos accumulate operational docs much faster than normal software repos. Startup context files, cron notes, runbooks, README quickstarts, and roadmap status blocks all become part of the execution surface. Existing tooling helps with code drift, but the startup-doc layer is still mostly manual review and grep.
+Find contradictory startup instructions across repository documentation. ContextRot groups related labels and reports conflicting values for model, runtime status, ports, and start commands.
 
 ## What it does
 
@@ -18,56 +10,28 @@ Agent repos accumulate operational docs much faster than normal software repos. 
 - keeps a clean fixture at zero conflicts while surfacing drift in a broken fixture
 - includes a bundled benchmark and alias-normalization ablation
 
-## Positioning and baseline
+## Requirements
 
-Baseline workflow today:
-- manual grep across `README.md`, `AGENTS.md`, `roadmap.md`, and deployment notes
-- human memory about which file is latest
-- maybe a docs governance layer after drift has already hurt execution
-
-Adjacent community work:
-- DocDrift focuses on code changes that should update docs
-- Scribe tracks documentation readiness and governance state
-- drift captures repo conventions and remembers them across sessions
-
-ContextRot is narrower and earlier. It asks a simpler question: **are your startup docs telling the same story right now?**
+Node.js 18 or newer and Git. These commands use Node built-ins; no hosted service or API key is needed.
 
 ## Quick start
 
 ```bash
-cd ~/Documents/vibe_coding/contextrot
+git clone https://github.com/yxjsxy/contextrot.git
+cd contextrot
 node cli.js inspect fixtures/drifted-repo
 node cli.js inspect fixtures/clean-repo
 node cli.js benchmark fixtures/clean-repo fixtures/drifted-repo
 node cli.js ablate fixtures/drifted-repo
 ```
 
-## How to verify
+## Use your own data
 
-```bash
-bash ~/.openclaw/workspace/scripts/coding_harness.sh gates/contextrot-mvp.sh 3
-```
+Pass a repository or documentation directory. The scanner reads Markdown and text files and groups a small set of synonymous startup labels. Use the clean and deliberately contradictory fixture directories to see the expected categories.
 
-## Experiment and comparison summary
+## Read the results
 
-- clean fixture: 0 conflicts
-- drifted fixture with alias-aware grouping: 4 conflicts
-- drifted fixture with strict label matching: 1 conflict
-- four surfaced conflicts in the bundled fixture: model drift, runtime-status drift, port drift, and command drift
-
-Why that matters:
-- the naive baseline misses conflicts when docs use different wording
-- alias-aware grouping finds model drift, runtime-status drift, port drift, and command drift without needing a heavyweight parser
-
-See `docs/experiments.md` for setup, commands, results, conclusions, and limits.
-
-## Architecture
-
-- `cli.js`: inspect, benchmark, and ablate commands
-- `fixtures/clean-repo`: stable startup-doc pack
-- `fixtures/drifted-repo`: intentionally contradictory startup-doc pack
-- `docs/experiments.md`: benchmark and ablation record
-- `gates/contextrot-mvp.sh`: formal harness verification
+`inspect` prints conflicts and their source claims. `benchmark` compares fixture directories; `ablate` shows the effect of alias normalization. This is a heuristic consistency check, not a general semantic fact checker or a staged-diff review.
 
 ## Limitations
 
@@ -76,9 +40,6 @@ See `docs/experiments.md` for setup, commands, results, conclusions, and limits.
 - no git-diff awareness yet, so it reads the current repo state rather than staged changes
 - no PR comment formatter yet
 
-## Roadmap
+## Examples and evaluation
 
-- staged-diff mode for pull requests
-- JSON export for CI annotations
-- configurable alias dictionaries per team
-- auto-suggested canonical source file for each conflicting subject
+The bundled `fixtures/` provide reproducible examples. See [experiment notes](docs/experiments.md) for the historical benchmark setup and its limits; those fixture results are not guarantees for other inputs.
